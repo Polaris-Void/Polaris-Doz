@@ -12,11 +12,11 @@ Open `index.html` in any modern browser, or play the live version: [polaris-void
 
 ## Features
 
-- **Modes:** play against 1 bot, or 2-player local multiplayer on one device. Choose your pawn colour and who moves first.
+- **Modes:** play against 1 bot, or 2-player local multiplayer on one device. Choose your disc finish (classic light wood vs dark wood by default) and who moves first.
 - **Bot difficulty:** Easy plays loosely and blunders, Normal plans a few moves ahead, Hard searches deep with real position evaluation (material, mills, mobility, flying). No cheating — the bot sees only the board you see.
 - **Bilingual:** English by default, one tap switches to فارسی with full RTL layout. Everything follows the language, including every counter and score (Persian digits ۰۱۲۳… in فارسی, Latin digits in English).
 - **Dark & light themes**, remembered between visits, plus a sound toggle (WebAudio effects, no audio files).
-- **Full 3D wooden board:** polished wood grain with inlaid cream lines, carved point sockets, the Polaris Doz emblem at the centre of the board, Mench-style pawns, side trays for reserve and captured pawns, trees, clouds and sparkles — all alive with idle animation.
+- **Full 3D wooden board:** polished wood grain with inlaid cream lines, carved point sockets, the Polaris Doz emblem at the centre of the board, standard turned wooden discs (light vs dark wood) with carved groove rings, side trays whose reserve and captured discs always stay centred and symmetric — discs enter play from the centre of the reserve, trees, clouds and sparkles — all alive with idle animation.
 - **Free camera:** drag to orbit, scroll or pinch to zoom, right-drag to pan; the camera button cycles Overview / Top / Side / Close-up, with recenter, fullscreen and game-speed controls in the top bar.
 - **Guided play:** glowing legal points, selected-pawn lift, red pulse on removable pawns, golden mill glow, hop / fly / capture animations, undo against the bot, turn log and a running score.
 - **Responsive & smooth:** phone, tablet and desktop layouts with Android-stable viewport handling, capped pixel ratio, adaptive quality and shadows; tap or click to play, `U` undoes.

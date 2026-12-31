@@ -101,8 +101,8 @@ box-shadow:var(--shadow-sm),inset 0 1px 0 var(--rim);font-weight:800;font-size:1
 backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);
 box-shadow:var(--shadow-sm),inset 0 1px 0 var(--rim);padding:8px 11px 8px 9px;opacity:.74;transition:opacity .2s,box-shadow .2s}
 .pc.act{opacity:1;box-shadow:var(--shadow-md-hover),0 0 20px -5px var(--cc),inset 0 0 0 2px var(--cc),inset 0 1px 0 var(--rim)}
-.pc-ava{flex:none;width:30px;height:34px;display:grid;place-items:center}
-.pc-ava svg{width:26px;height:30px;display:block;filter:drop-shadow(1.5px 1.5px 0 rgba(16,16,22,.55))}
+.pc-ava{flex:none;width:32px;height:32px;display:grid;place-items:center}
+.pc-ava svg{width:30px;height:30px;display:block;filter:drop-shadow(1.5px 2px 0 rgba(16,16,22,.45))}
 .pc-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .pc-top{display:flex;align-items:center;gap:6px;min-width:0}
 .pc-name{font-weight:800;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -220,7 +220,7 @@ html[lang=fa] #rules ol{list-style-type:persian}
  #players{inset-block-start:calc(var(--tbh,90px) + 48px);flex-direction:row;width:auto;inset-inline-end:8px;overflow-x:auto;gap:6px;touch-action:pan-x;max-width:calc(100vw - 16px);scrollbar-width:none}
  #players::-webkit-scrollbar{display:none}
  .pc{min-width:150px;padding:5px 8px;gap:7px;border-radius:13px}
- .pc-ava{width:24px;height:28px}.pc-ava svg{width:20px;height:24px}
+ .pc-ava{width:26px;height:26px}.pc-ava svg{width:24px;height:24px}
  .pc-sub{display:none}
  .pc-main{gap:2px}
  #rollBtn{padding:11px 22px;font-size:16px}
@@ -4315,7 +4315,7 @@ en:{
   lobbyTitle:"Match setup", tabBots:"Vs bot", tabLocal:"2 players",
   tabDescBots:"You against one bot on this device.",
   tabDescLocal:"Two humans taking turns on this device.",
-  lobbyDiff:"BOT DIFFICULTY", lobbyColor:"YOUR PAWN COLOUR", lobbyColorLocal:"PLAYER 1 COLOUR",
+  lobbyDiff:"BOT DIFFICULTY", lobbyColor:"YOUR DISC FINISH", lobbyColorLocal:"PLAYER 1 DISC FINISH",
   lobbyFirst:"FIRST MOVE", lobbySeats:"SEATS", lobbyPrefs:"PREFERENCES",
   easy:"Easy", normal:"Normal", hard:"Hard",
   diffDesc:"Easy plays loosely and blunders, Normal plans a few moves ahead, Hard searches deep with real evaluation. No cheating — the bot sees only the board you see.",
@@ -4326,7 +4326,7 @@ en:{
   prefAutoOn:"Auto-rotate on", prefAutoOff:"Auto-rotate off", prefLang:"فارسی",
   camOverview:"Overview", camTop:"Top view", camSide:"Side view", camClose:"Close-up",
   you:"You", bot:"Bot", player:"Player", humanTag:"Human", botTag:"Bot",
-  colors:{red:"Red",blue:"Blue",green:"Green",yellow:"Yellow"},
+  colors:{light:"Light wood",dark:"Dark wood",walnut:"Walnut",mahogany:"Mahogany"},
   firstYou:"You first", firstBot:"Bot first", firstP1:"Player 1 first", firstP2:"Player 2 first",
   turnOf:n=>`${n}'s turn`, yourTurn:"Your turn",
   placePhase:"Place a pawn on a glowing point",
@@ -4388,7 +4388,7 @@ fa:{
   prefAutoOn:"چرخش خودکار روشن", prefAutoOff:"چرخش خودکار خاموش", prefLang:"English",
   camOverview:"نمای کلی", camTop:"نمای از بالا", camSide:"نمای از کنار", camClose:"نمای نزدیک",
   you:"شما", bot:"ربات", player:"بازیکن", humanTag:"انسان", botTag:"ربات",
-  colors:{red:"قرمز",blue:"آبی",green:"سبز",yellow:"زرد"},
+  colors:{light:"چوب روشن",dark:"چوب تیره",walnut:"گردویی",mahogany:"ماهگونی"},
   firstYou:"شما اول", firstBot:"ربات اول", firstP1:"بازیکن 1 اول", firstP2:"بازیکن 2 اول",
   turnOf:n=>`نوبت ${n}`, yourTurn:"نوبت شما",
   placePhase:"یک مهره روی نقطهٔ درخشان بگذارید",
@@ -4517,11 +4517,13 @@ const SFX={
 /* ================= 3D engine (embedded Three.js r160, offline) ================= */
 const T3=window.THREE;
 const TILE_Y=0.38, BSCALE=1.52;
+/* Standard Nine Men's Morris counters: flat turned wooden discs.
+   Default pairing is the classic light wood vs dark wood. */
 const PAWNS=[
-  {id:"red",   main:"#e63946", dark:"#a41623", light:"#ff8fa3"},
-  {id:"blue",  main:"#2f7de1", dark:"#1756a9", light:"#8fc2ff"},
-  {id:"green", main:"#2fb457", dark:"#177245", light:"#8fe3ae"},
-  {id:"yellow",main:"#f4b400", dark:"#b97e00", light:"#ffd964"}
+  {id:"light",   main:"#efd3a0", dark:"#b98a4e", light:"#fff1d2", groove:"#8a5a28", grain:"rgba(146,96,44,"},
+  {id:"dark",    main:"#3a2a20", dark:"#17100b", light:"#7a5638", groove:"#c9a86a", grain:"rgba(214,178,128,"},
+  {id:"walnut",  main:"#7a4a28", dark:"#472712", light:"#b07c48", groove:"#f0d3a0", grain:"rgba(46,24,10,"},
+  {id:"mahogany",main:"#8e3b2c", dark:"#54200f", light:"#c96a4e", groove:"#f4cf9e", grain:"rgba(64,22,12,"}
 ];
 let renderer=null, scene=null, camera=null, controls=null, clockT=null;
 let stageEl=null, coarsePointer=false, curDPR=1, lastFrameMs=0, frameEMA=16, slowFrames=0;
@@ -4660,22 +4662,38 @@ function boardTexture(){
     g.lineWidth=6; g.strokeStyle="#f3e3bc";
     g.beginPath(); g.arc(x,y,52,0,7); g.stroke();
   }
+  /* fine double inlay border framing the playing field */
+  g.strokeStyle="rgba(58,30,6,.75)"; g.lineWidth=10;
+  g.strokeRect(46,46,S-92,S-92);
+  g.strokeStyle="rgba(243,227,188,.85)"; g.lineWidth=5;
+  g.strokeRect(64,64,S-128,S-128);
+  g.strokeStyle="rgba(245,185,33,.55)"; g.lineWidth=3;
+  g.strokeRect(80,80,S-160,S-160);
+  /* soft vignette so the polished centre catches the light */
+  const vg=g.createRadialGradient(S/2,S/2,S*0.28,S/2,S/2,S*0.72);
+  vg.addColorStop(0,"rgba(255,226,170,.10)"); vg.addColorStop(.7,"rgba(0,0,0,0)");
+  vg.addColorStop(1,"rgba(40,18,2,.30)");
+  g.fillStyle=vg; g.fillRect(0,0,S,S);
   /* centre logo — replaces the printed mark on the wooden board */
   drawLogoEmblem(g,S/2,S/2,205,lang);
   const tex=new T3.CanvasTexture(cv);
   tex.colorSpace="srgb"; tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   return tex;
 }
-/* ---------- pawns (Mench-style lathe pawn + sphere head + star ring) ---------- */
+/* ---------- standard wooden discs (classic Nine Men's Morris counters) ---------- */
 function pawnSVG(c){
-  return `<svg viewBox="0 0 100 115" aria-hidden="true">
-    <defs><radialGradient id="pg-${c.id}" cx="35%" cy="28%" r="80%">
+  /* top view of the turned wooden disc: grain, groove ring, centre dimple */
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <defs><radialGradient id="pg-${c.id}" cx="36%" cy="30%" r="82%">
       <stop offset="0%" stop-color="${c.light}"/><stop offset="55%" stop-color="${c.main}"/><stop offset="100%" stop-color="${c.dark}"/>
     </radialGradient></defs>
-    <path d="M50 108 C50 108 14 72 14 44 a36 36 0 1 1 72 0 C86 72 50 108 50 108 Z"
-      fill="url(#pg-${c.id})" stroke="#fff" stroke-width="5"/>
-    <circle cx="50" cy="44" r="19" fill="rgba(255,255,255,.92)"/>
-    <path d="M50 30 L54.5 40.5 L66 41.5 L57.5 49 L60 60.5 L50 54 L40 60.5 L42.5 49 L34 41.5 L45.5 40.5 Z" fill="${c.dark}"/>
+    <circle cx="50" cy="52" r="44" fill="${c.dark}"/>
+    <circle cx="50" cy="49" r="44" fill="url(#pg-${c.id})" stroke="${c.groove}" stroke-width="2.5"/>
+    <circle cx="50" cy="49" r="31" fill="none" stroke="${c.groove}" stroke-width="3" opacity=".85"/>
+    <circle cx="50" cy="49" r="24" fill="none" stroke="${c.groove}" stroke-width="1.6" opacity=".45"/>
+    <path d="M14 40 Q50 30 86 42 M16 62 Q50 72 84 60" fill="none" stroke="${c.groove}" stroke-width="1.6" opacity=".35"/>
+    <circle cx="50" cy="49" r="5" fill="${c.groove}"/>
+    <ellipse cx="36" cy="32" rx="15" ry="8" fill="rgba(255,255,255,.30)" transform="rotate(-24 36 32)"/>
   </svg>`;
 }
 function starMesh2D(R,r,mat){
@@ -4692,24 +4710,65 @@ function starMesh2D(R,r,mat){
   geo.setIndex(idx); geo.computeVertexNormals();
   return new T3.Mesh(geo,mat||new T3.MeshBasicMaterial({color:"#f5b921",side:2}));
 }
-const pawnObjs=[]; /* {owner, point:-1 reserve / -2 captured / 0..23, mesh, baseY} */
+/* turned-wood top texture for a disc finish (grain + growth rings) */
+const discTexCache={};
+function discTexture(c){
+  if(discTexCache[c.id]) return discTexCache[c.id];
+  const S=256, cv=document.createElement("canvas"); cv.width=cv.height=S;
+  const g=cv.getContext("2d");
+  const rg=g.createRadialGradient(S*.38,S*.34,10,S/2,S/2,S*.55);
+  rg.addColorStop(0,c.light); rg.addColorStop(.55,c.main); rg.addColorStop(1,c.dark);
+  g.fillStyle=rg; g.fillRect(0,0,S,S);
+  /* long grain streaks */
+  for(let i=0;i<46;i++){
+    const y=(i*37)%S, amp=2+((i*13)%7);
+    g.strokeStyle=c.grain+(0.05+(i%4)*0.035)+")";
+    g.lineWidth=1+(i%3);
+    g.beginPath();
+    for(let x=0;x<=S;x+=32){
+      const yy=y+Math.sin((x/S)*Math.PI*2+i)*amp;
+      x===0?g.moveTo(x,yy):g.lineTo(x,yy);
+    }
+    g.stroke();
+  }
+  /* growth rings around the centre */
+  for(let r=18;r<S*.52;r+=13){
+    g.strokeStyle=c.grain+(0.10+((r*7)%5)*0.03)+")"; g.lineWidth=2;
+    g.beginPath(); g.ellipse(S/2,S/2,r,r*.94,.2,0,7); g.stroke();
+  }
+  const tex=new T3.CanvasTexture(cv);
+  tex.colorSpace="srgb"; tex.anisotropy=4;
+  discTexCache[c.id]=tex;
+  return tex;
+}
+const pawnObjs=[]; /* {owner, point:-1 reserve / -2 captured / 0..23, mesh, baseY, capturedSeq} */
+const DISC_R=0.35, DISC_H=0.17;
+const SCALE_BOARD=1, SCALE_RESERVE=0.84, SCALE_CAPTURED=0.74;
 function buildPawnMesh(color){
   const c=PAWNS[color], grp=new T3.Group();
-  const mat=new T3.MeshPhysicalMaterial({color:c.main,roughness:.28,metalness:.05,clearcoat:.85,clearcoatRoughness:.25});
-  const dark=stdMat(c.dark,.4,.05), white=stdMat("#ffffff",.3,0);
-  const profile=[[0.001,0],[.30,0],[.31,.07],[.24,.13],[.155,.20],[.13,.36],[.20,.44],[.21,.52],[.12,.58],[.10,.66]]
+  const topMat=new T3.MeshPhysicalMaterial({map:discTexture(c),roughness:.46,metalness:.02,clearcoat:.32,clearcoatRoughness:.45});
+  const sideMat=new T3.MeshPhysicalMaterial({color:c.dark,roughness:.45,metalness:.02,clearcoat:.4,clearcoatRoughness:.4});
+  const grooveMat=stdMat(c.groove,.42,.08);
+  /* turned profile: flat base, rounded rim, gently crowned top */
+  const profile=[[0.001,0],[.27,0],[.325,.018],[.35,.055],[.352,.095],[.335,.135],[.30,.158],[.24,.170],[.12,.176],[0.001,.178]]
     .map(p=>new T3.Vector2(p[0],p[1]));
-  grp.add(shadowed(new T3.Mesh(new T3.LatheGeometry(profile,28),mat)));
-  const headBall=shadowed(new T3.Mesh(new T3.SphereGeometry(.205,26,20),mat));
-  headBall.position.y=.80; grp.add(headBall);
-  const cap=shadowed(new T3.Mesh(new T3.SphereGeometry(.085,16,12),white));
-  cap.position.y=.985; grp.add(cap);
-  const ring=shadowed(new T3.Mesh(new T3.TorusGeometry(.315,.035,10,32),white));
-  ring.rotation.x=Math.PI/2; ring.position.y=.045; grp.add(ring);
-  const collar=shadowed(new T3.Mesh(new T3.TorusGeometry(.20,.04,10,28),dark));
-  collar.rotation.x=Math.PI/2; collar.position.y=.50; grp.add(collar);
-  const star=starMesh2D(.11,.05,dark); star.position.set(0,.80,.168); grp.add(star);
-  grp.scale.setScalar(0.86);
+  const body=shadowed(new T3.Mesh(new T3.LatheGeometry(profile,44),sideMat));
+  grp.add(body);
+  /* wood-grain top face, slightly inset */
+  const top=shadowed(new T3.Mesh(new T3.CircleGeometry(.302,44),topMat),false,true);
+  top.rotation.x=-Math.PI/2; top.position.y=.1715; grp.add(top);
+  /* carved groove ring + fine inner ring on the face */
+  const groove=shadowed(new T3.Mesh(new T3.TorusGeometry(.225,.013,10,48),grooveMat),false,false);
+  groove.rotation.x=Math.PI/2; groove.position.y=.172; grp.add(groove);
+  const inner=shadowed(new T3.Mesh(new T3.TorusGeometry(.155,.007,8,40),grooveMat),false,false);
+  inner.rotation.x=Math.PI/2; inner.position.y=.173; grp.add(inner);
+  /* centre dimple */
+  const dimple=shadowed(new T3.Mesh(new T3.SphereGeometry(.032,16,12),grooveMat),false,false);
+  dimple.scale.y=.45; dimple.position.y=.174; grp.add(dimple);
+  /* thin polished rim line so light and dark discs read on any board */
+  const rim=shadowed(new T3.Mesh(new T3.TorusGeometry(.348,.010,10,52),grooveMat),false,false);
+  rim.rotation.x=Math.PI/2; rim.position.y=.098; grp.add(rim);
+  grp.scale.setScalar(SCALE_BOARD);
   scene.add(grp);
   return grp;
 }
@@ -4718,21 +4777,45 @@ function buildPawns(){
   for(let owner=0;owner<2;owner++)
     for(let i=0;i<9;i++){
       const mesh=buildPawnMesh(colorIdx[owner]);
-      pawnObjs.push({owner,point:-1,mesh,baseY:TILE_Y,animating:false});
+      pawnObjs.push({owner,point:-1,mesh,baseY:TILE_Y,animating:false,capturedSeq:99});
     }
 }
 function rebuildPawnColours(){
   if(!scene) return;
-  const keep=pawnObjs.map(p=>({owner:p.owner,point:p.point,pos:p.mesh.position.clone(),rot:p.mesh.rotation.y}));
+  const keep=pawnObjs.map(p=>({owner:p.owner,point:p.point,pos:p.mesh.position.clone(),rot:p.mesh.rotation.y,seq:p.capturedSeq,sc:p.mesh.scale.x}));
   pawnObjs.forEach(p=>scene.remove(p.mesh));
   buildPawns();
-  pawnObjs.forEach((p,i)=>{ p.point=keep[i].point; p.mesh.position.copy(keep[i].pos); p.mesh.rotation.y=keep[i].rot; p.baseY=p.mesh.position.y; });
+  pawnObjs.forEach((p,i)=>{ p.point=keep[i].point; p.mesh.position.copy(keep[i].pos); p.mesh.rotation.y=keep[i].rot; p.baseY=p.mesh.position.y; p.capturedSeq=keep[i].seq; p.mesh.scale.setScalar(keep[i].sc); });
 }
-/* reserve / captured tray slots beside the board */
-function traySlot(owner,slot){
+/* ---------- centred reserve / captured trays ----------
+   Each side tray has two channels: reserve discs on the inner channel,
+   captured discs on the outer channel. Whatever the count, the discs are
+   always centred on the tray middle and spread symmetrically to both
+   sides; a disc entering play is taken from the centre of the reserve,
+   and captured discs join from the centre outward. */
+const TRAY_X=6.55, TRAY_SPACING=0.62, TRAY_Y=TILE_Y-0.06;
+function traySlot(owner,kind,index,count){
   const side=owner===0?-1:1;
-  const col=slot%2, row=Math.floor(slot/2);
-  return new T3.Vector3(side*6.45+(col?0.44:-0.44)*side, TILE_Y-0.06, -1.55+row*0.78);
+  const colX=TRAY_X*side+(kind==="reserve"?-0.44:0.44)*side;
+  const z=(index-(count-1)/2)*TRAY_SPACING;
+  return new T3.Vector3(colX,TRAY_Y,z);
+}
+function trayCentre(owner,kind){ return traySlot(owner,kind,0,1); }
+/* smoothly re-centre one channel after a disc leaves or joins it */
+function recenterChannel(owner,kind,pieces,scale){
+  const sorted=pieces.slice().sort((a,b)=>a.mesh.position.z-b.mesh.position.z);
+  sorted.forEach((p,i)=>{
+    const target=traySlot(owner,kind,i,sorted.length);
+    p.baseY=target.y;
+    if(p.animating) return;
+    const from=p.mesh.position.clone(), s0=p.mesh.scale.x;
+    if(from.distanceTo(target)<0.005){ p.mesh.scale.setScalar(scale); return; }
+    tween(reduced?1:340,e=>{
+      p.mesh.position.lerpVectors(from,target,e);
+      p.mesh.position.y=from.y+(target.y-from.y)*e+Math.sin(e*Math.PI)*0.05;
+      p.mesh.scale.setScalar(s0+(scale-s0)*e);
+    },Ease.out);
+  });
 }
 function syncPawns(instant){
   if(!scene) return;
@@ -4753,21 +4836,37 @@ function syncPawns(instant){
       const p=free.shift(); if(p){p.point=pt;used.add(p);}
     }
     const rest=mine.filter(p=>!used.has(p));
-    rest.forEach((p,i)=>{ p.point=i<state.hand[owner]?-1:-2; });
-    /* positions */
-    let reserveSlot=0, capturedSlot=9;
+    const reserveCount=state.hand[owner];
+    const capturedCount=rest.length-reserveCount;
+    /* captured discs keep their identity/order; the rest are reserve */
+    const captured=rest.filter(p=>p.point===-2)
+      .sort((a,b)=>a.capturedSeq-b.capturedSeq||a.mesh.position.z-b.mesh.position.z)
+      .slice(0,capturedCount);
+    const reserve=rest.filter(p=>!captured.includes(p));
+    while(captured.length<capturedCount) captured.push(reserve.pop());
+    reserve.forEach(p=>{p.point=-1;p.capturedSeq=99;});
+    captured.forEach((p,i)=>{p.point=-2;p.capturedSeq=i;});
+    /* centred positions: order along the channel follows current z, so
+       discs glide to their symmetric slot without crossing each other */
+    const reserveSorted=reserve.slice().sort((a,b)=>a.mesh.position.z-b.mesh.position.z);
+    const targets=new Map();
+    reserveSorted.forEach((p,i)=>targets.set(p,{target:traySlot(owner,"reserve",i,reserveSorted.length),scale:SCALE_RESERVE}));
+    captured.forEach((p,i)=>targets.set(p,{target:traySlot(1-owner,"captured",i,captured.length),scale:SCALE_CAPTURED}));
     mine.forEach(p=>{
-      let target, scale=0.86;
+      let target, scale=SCALE_BOARD;
       if(p.point>=0){ target=pointWorld(p.point); }
-      else if(p.point===-1){ target=traySlot(owner,reserveSlot++); scale=0.78; }
-      else { target=traySlot(1-owner,capturedSlot--); scale=0.62; }
+      else { const t=targets.get(p); target=t.target; scale=t.scale; }
       p.baseY=target.y;
       if(p.animating) return;
       if(instant||p.mesh.position.lengthSq()===0){
         p.mesh.position.copy(target); p.mesh.scale.setScalar(scale);
       }else if(p.mesh.position.distanceTo(target)>0.01){
         const from=p.mesh.position.clone(), s0=p.mesh.scale.x;
-        tween(reduced?1:220,e=>{p.mesh.position.lerpVectors(from,target,e);p.mesh.scale.setScalar(s0+(scale-s0)*e);},Ease.out);
+        tween(reduced?1:320,e=>{
+          p.mesh.position.lerpVectors(from,target,e);
+          p.mesh.position.y=from.y+(target.y-from.y)*e+Math.sin(e*Math.PI)*0.05;
+          p.mesh.scale.setScalar(s0+(scale-s0)*e);
+        },Ease.out);
       }else p.mesh.scale.setScalar(scale);
       p.mesh.visible=true;
     });
@@ -4945,22 +5044,26 @@ function buildScene(){
   }
   camera=new T3.PerspectiveCamera(42,1.4,0.1,160);
   camera.position.set(0,12.5,15.5);
-  const hemi=new T3.HemisphereLight("#fff2d8","#24304a",0.95);scene.add(hemi);
+  const hemi=new T3.HemisphereLight("#fff4e0","#2a3550",1.0);scene.add(hemi);
   themeMats.hemi=hemi;
   const sun=new T3.DirectionalLight("#ffe9bf",2.15);
   sun.position.set(9,17,8);sun.castShadow=true;
   sun.shadow.mapSize.set(coarsePointer?1024:2048,coarsePointer?1024:2048);
   sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;
-  sun.shadow.camera.near=2;sun.shadow.camera.far=45;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.02;
+  sun.shadow.camera.near=2;sun.shadow.camera.far=45;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.02;sun.shadow.radius=4;
   scene.add(sun);themeMats.sun=sun;
-  const fill=new T3.PointLight("#7fb2ff",55,42,1.9);fill.position.set(-11,7,10);scene.add(fill);
-  const warm=new T3.PointLight("#ffb347",36,34,1.9);warm.position.set(10,5,-9);scene.add(warm);
+  const fill=new T3.PointLight("#ffe3c2",22,42,1.9);fill.position.set(-11,7,10);scene.add(fill);
+  const warm=new T3.PointLight("#ffb96a",30,34,1.9);warm.position.set(10,5,-9);scene.add(warm);
   const rimLight=new T3.DirectionalLight("#bcd6ff",0.55);rimLight.position.set(-8,10,-12);scene.add(rimLight);
 
-  /* table + ground */
-  const tableMat=stdMat("#16202f",.8,.05);themeMats.table=tableMat;
-  const table=shadowed(new T3.Mesh(new T3.CylinderGeometry(10.9,11.4,.55,56),tableMat),false,true);
+  /* table + ground: walnut rim with a deep-green felt playing surface */
+  const tableMat=stdMat("#4a2f18",.62,.04);themeMats.table=tableMat;
+  const feltMat=new T3.MeshStandardMaterial({color:"#12402f",roughness:.96,metalness:0});
+  themeMats.felt=feltMat;
+  const table=shadowed(new T3.Mesh(new T3.CylinderGeometry(10.9,11.4,.55,64),[tableMat,feltMat,tableMat]),false,true);
   table.position.y=-.56;scene.add(table);
+  const feltRing=shadowed(new T3.Mesh(new T3.TorusGeometry(10.15,.028,8,96),stdMat("#c9a86a",.45,.55)),false,false);
+  feltRing.rotation.x=Math.PI/2;feltRing.position.y=-.275;scene.add(feltRing);
   const rimT=shadowed(new T3.Mesh(new T3.TorusGeometry(10.9,.055,10,72),stdMat("#b9862e",.4,.6)),false,false);
   rimT.rotation.x=Math.PI/2;rimT.position.y=-.30;scene.add(rimT);
   const groundMat=stdMat("#0d1420",1,0);themeMats.ground=groundMat;
@@ -4968,9 +5071,9 @@ function buildScene(){
   ground.rotation.x=-Math.PI/2;ground.position.y=-.86;ground.receiveShadow=true;scene.add(ground);
 
   /* wooden board frame + polished top with inlaid lines and centre logo */
-  const frame=shadowed(new T3.Mesh(new T3.RoundedBoxGeometry(11.15,.58,11.15,4,.16),stdMat("#6e451f",.55,.05)));
+  const frame=shadowed(new T3.Mesh(new T3.RoundedBoxGeometry(11.15,.58,11.15,4,.16),new T3.MeshPhysicalMaterial({color:"#5d3a1a",roughness:.48,metalness:.03,clearcoat:.35,clearcoatRoughness:.4})));
   frame.position.y=0;scene.add(frame);
-  const frameTrim=shadowed(new T3.Mesh(new T3.RoundedBoxGeometry(10.55,.16,10.55,3,.07),stdMat("#8a5a2b",.5,.08)));
+  const frameTrim=shadowed(new T3.Mesh(new T3.RoundedBoxGeometry(10.55,.16,10.55,3,.07),new T3.MeshPhysicalMaterial({color:"#7c4f24",roughness:.42,metalness:.04,clearcoat:.45,clearcoatRoughness:.35})));
   frameTrim.position.y=.255;scene.add(frameTrim);
   topPlaneMat=new T3.MeshStandardMaterial({map:boardTexture(),roughness:.42,metalness:.03});
   const topPlane=new T3.Mesh(new T3.PlaneGeometry(10,10),topPlaneMat);
@@ -4995,14 +5098,32 @@ function buildScene(){
     const stud=shadowed(new T3.Mesh(new T3.SphereGeometry(.17,18,14),stdMat("#f5b921",.28,.75)));
     stud.position.set(x,.34,z);scene.add(stud);
   }
-  /* pawn trays on both sides */
+  /* disc trays on both sides: inner channel = reserve, outer = captured,
+     both centred on the tray middle (see traySlot) */
+  const trayWood=new T3.MeshPhysicalMaterial({color:"#5d3a1a",roughness:.48,metalness:.03,clearcoat:.35,clearcoatRoughness:.4});
+  const trayTopWood=new T3.MeshPhysicalMaterial({color:"#7c4f24",roughness:.42,metalness:.04,clearcoat:.45,clearcoatRoughness:.35});
+  const channelMat=stdMat("#3c2510",.72,.02);
+  const brassMat=stdMat("#c9a86a",.35,.65);
   for(const side of [-1,1]){
-    const tray=shadowed(new T3.Mesh(new T3.RoundedBoxGeometry(1.85,.34,4.6,3,.12),stdMat("#6e451f",.55,.05)));
-    tray.position.set(side*6.45,.05,0.02);scene.add(tray);
-    const trayTop=shadowed(new T3.Mesh(new T3.RoundedBoxGeometry(1.6,.10,4.35,2,.05),stdMat("#8a5a2b",.5,.08)));
-    trayTop.position.set(side*6.45,.24,0.02);scene.add(trayTop);
-    const trayTrim=shadowed(new T3.Mesh(new T3.TorusGeometry(.16,.035,10,24),stdMat("#f5b921",.3,.7)));
-    trayTrim.rotation.x=Math.PI/2;trayTrim.position.set(side*6.45,.31,-2.02);scene.add(trayTrim);
+    const tray=shadowed(new T3.Mesh(new T3.RoundedBoxGeometry(1.95,.34,6.15,3,.12),trayWood));
+    tray.position.set(side*TRAY_X,.05,0);scene.add(tray);
+    const trayTop=shadowed(new T3.Mesh(new T3.RoundedBoxGeometry(1.72,.10,5.92,2,.05),trayTopWood));
+    trayTop.position.set(side*TRAY_X,.24,0);scene.add(trayTop);
+    /* recessed channels the discs rest in */
+    for(const off of [-0.44,0.44]){
+      const channel=shadowed(new T3.Mesh(new T3.RoundedBoxGeometry(.70,.05,5.62,2,.02),channelMat),false,true);
+      channel.position.set(side*TRAY_X+off*side,.295,0);scene.add(channel);
+    }
+    /* slim brass divider between reserve and captured channels */
+    const divider=shadowed(new T3.Mesh(new T3.BoxGeometry(.035,.06,5.62),brassMat),false,false);
+    divider.position.set(side*TRAY_X,.31,0);scene.add(divider);
+    /* brass end caps + centre marker star on the divider */
+    for(const ez of [-2.92,2.92]){
+      const cap=shadowed(new T3.Mesh(new T3.SphereGeometry(.085,16,12),brassMat),false,false);
+      cap.position.set(side*TRAY_X,.33,ez);scene.add(cap);
+    }
+    const midStar=starMesh2D(.11,.045,new T3.MeshPhysicalMaterial({color:"#ffd24a",roughness:.3,metalness:.5,clearcoat:.5,side:2}));
+    midStar.rotation.x=-Math.PI/2;midStar.position.set(side*TRAY_X,.345,0);scene.add(midStar);
   }
   buildHighlights();
   buildPawns();
@@ -5076,7 +5197,8 @@ function setSceneTheme(name){
   const bg=new T3.Color(dark?"#0d1420":"#f3ead9");
   scene.background=bg;scene.fog.color.copy(bg);
   if(renderer)renderer.setClearColor(bg,1);
-  themeMats.table.color.set(dark?"#16202f":"#d9c39a");
+  themeMats.table.color.set(dark?"#4a2f18":"#8a5f36");
+  if(themeMats.felt)themeMats.felt.color.set(dark?"#12402f":"#2f7358");
   themeMats.ground.color.set(dark?"#0d1420":"#eadfc8");
   themeMats.hemi.intensity=dark?.95:1.15;
   themeMats.sun.intensity=dark?2.15:2.35;
@@ -5093,7 +5215,7 @@ function setSceneTheme(name){
 /* ---------- camera ---------- */
 function aspectScale(){
   const a=stageW/Math.max(1,stageH);
-  const pts=[[0.42,1.52],[0.60,1.26],[0.83,1.12],[1.16,1.02],[1.47,0.86],[1.95,0.80]];
+  const pts=[[0.42,1.62],[0.60,1.34],[0.83,1.12],[1.16,1.02],[1.47,0.86],[1.95,0.80]];
   if(a<=pts[0][0])return pts[0][1];
   for(let i=1;i<pts.length;i++){
     if(a<=pts[i][0]){
@@ -5107,7 +5229,7 @@ function camPreset(name){
   const s=aspectScale();
   const asp=stageW/Math.max(1,stageH);
   const P={
-    overview:{az:0,pol:.97,r:18.2*s*(asp<0.75?1.14:1),tx:.30,ty:asp<0.55?1.75:asp<0.75?1.30:.2,tz:.80},
+    overview:{az:0,pol:.97,r:18.2*s*(asp<0.75?1.28:1),tx:.30,ty:asp<0.55?1.75:asp<0.75?1.30:.2,tz:.80},
     top:{az:0,pol:.16,r:19.2*s,tx:0,ty:0,tz:0},
     side:{az:1.02,pol:1.06,r:17.2*s,tx:0,ty:.2,tz:0},
     close:{az:-.58,pol:1.02,r:11.6*Math.min(1.5,s),tx:-.8,ty:.3,tz:1.1}
@@ -5245,12 +5367,12 @@ function idleAnimate(time,dt){
   pawnObjs.forEach(p=>{
     if(p.animating)return;
     if(p.point>=0&&p.point===selected&&humanTurn()){
-      p.mesh.position.y=p.baseY+0.22+Math.abs(Math.sin(time*3.6))*0.08;
+      p.mesh.position.y=p.baseY+0.20+Math.abs(Math.sin(time*3.6))*0.07;
     }else if(p.point>=0&&targets.get(p.point)==="remove"){
       p.mesh.position.y=p.baseY+Math.abs(Math.sin(time*5.2+p.point))*0.07;
       p.mesh.rotation.z=Math.sin(time*7+p.point)*0.05;
     }else{
-      p.mesh.position.y=p.baseY+Math.sin(time*1.7+p.owner*2.1+(p.point+9)*0.7)*0.012;
+      p.mesh.position.y=p.baseY;
       p.mesh.rotation.z=0;
     }
   });
@@ -5261,7 +5383,7 @@ function idleAnimate(time,dt){
   if(particlePts)particlePts.rotation.y=time*0.016;
 }
 /* ---------- pawn animations ---------- */
-async function animatePawnTo(p,target,dur,height,spin){
+async function animatePawnTo(p,target,dur,height,spin,targetScale){
   const mesh=p.mesh, from=mesh.position.clone(), s0=mesh.scale.x;
   const dir=new T3.Vector3().subVectors(target,from);
   if(dir.lengthSq()>0.001){
@@ -5275,14 +5397,20 @@ async function animatePawnTo(p,target,dur,height,spin){
   await tween(reduced?40:dur,(e,raw)=>{
     mesh.position.lerpVectors(from,target,e);
     mesh.position.y=from.y+(target.y-from.y)*e+Math.sin(raw*Math.PI)*(height||0.5);
-    const squash=1+Math.sin(raw*Math.PI)*0.08;
-    mesh.scale.set(s0/Math.sqrt(squash),s0*squash,s0/Math.sqrt(squash));
+    const squash=1+Math.sin(raw*Math.PI)*0.05;
+    const sc=s0+((targetScale==null?s0:targetScale)-s0)*e;
+    mesh.scale.set(sc/Math.sqrt(squash),sc*squash,sc/Math.sqrt(squash));
   },Ease.inOut);
-  mesh.position.copy(target);mesh.scale.setScalar(s0);
+  mesh.position.copy(target);mesh.scale.setScalar(targetScale==null?s0:targetScale);
   p.baseY=target.y; p.animating=false;
 }
 function pawnAt(point){ return pawnObjs.find(p=>p.point===point); }
-function reservePawn(owner){ return pawnObjs.find(p=>p.owner===owner&&p.point===-1); }
+function reservePawn(owner){
+  /* the disc nearest the tray centre enters play first */
+  const centre=trayCentre(owner,"reserve");
+  return pawnObjs.filter(p=>p.owner===owner&&p.point===-1)
+    .sort((a,b)=>a.mesh.position.distanceTo(centre)-b.mesh.position.distanceTo(centre))[0];
+}
 
 /* ---------- picking (tap vs orbit-drag) ---------- */
 function attachPicking(el){
@@ -5386,13 +5514,14 @@ async function animateBase(base,pl){
   const target=pointWorld(base.to);
   const flying=base.from>=0&&countOn(state,pl)===3;
   if(base.from<0){
-    /* drop in from above the tray side */
-    p.mesh.position.set(target.x+(pl===0?-2.2:2.2),TILE_Y+2.6,target.z);
-    p.mesh.scale.setScalar(0.86);
+    /* the centre disc of the reserve flies in; the rest glide back to
+       a symmetric, centred row while it travels */
+    const remaining=pawnObjs.filter(q=>q.owner===pl&&q.point===-1&&q!==p);
+    recenterChannel(pl,"reserve",remaining,SCALE_RESERVE);
   }
   p.point=base.to;
   SFX.move();
-  await animatePawnTo(p,target,flying?620:430,flying?1.15:0.55,flying);
+  await animatePawnTo(p,target,flying?620:480,flying?1.15:0.75,flying,SCALE_BOARD);
   if(gen!==gameGen)return;
   SFX.place();
   spawnBurst(new T3.Vector3(target.x,TILE_Y+.15,target.z),PAWNS[colorIdx[pl]].main,10,1.1,.5,.08,3.5);
@@ -5447,18 +5576,31 @@ async function animateCapture(victim,capturer){
   const gen=gameGen;
   SFX.capture();
   const from=victim.mesh.position.clone();
-  spawnBurst(new T3.Vector3(from.x,TILE_Y+.6,from.z),PAWNS[colorIdx[victim.owner]].main,26,2.0,.8,.11,4.5);
+  spawnBurst(new T3.Vector3(from.x,TILE_Y+.35,from.z),PAWNS[colorIdx[victim.owner]].main,26,2.0,.8,.11,4.5);
   victim.point=-2;
-  /* fly to the capturer's tray, shrinking */
-  const capturedCount=pawnObjs.filter(p=>p.owner===victim.owner&&p.point===-2).length;
-  const target=traySlot(capturer,10-capturedCount);
+  /* fly to the capturer's captured channel; the channel re-centres
+     symmetrically around the tray middle as the new disc joins it */
+  const existing=pawnObjs.filter(p=>p.owner===victim.owner&&p.point===-2&&p!==victim)
+    .sort((a,b)=>a.capturedSeq-b.capturedSeq||a.mesh.position.z-b.mesh.position.z);
+  victim.capturedSeq=existing.length;
+  const total=existing.length+1;
+  const target=traySlot(capturer,"captured",victim.capturedSeq,total);
+  existing.forEach((q,i)=>{
+    const t=traySlot(capturer,"captured",i,total), from=q.mesh.position.clone();
+    q.baseY=t.y;
+    if(!q.animating&&from.distanceTo(t)>0.005)
+      tween(reduced?1:520,e=>{
+        q.mesh.position.lerpVectors(from,t,e);
+        q.mesh.position.y=from.y+(t.y-from.y)*e+Math.sin(e*Math.PI)*0.05;
+      },Ease.out);
+  });
   const s0=victim.mesh.scale.x;
   victim.animating=true;
   await tween(reduced?40:640,(e,raw)=>{
     victim.mesh.position.lerpVectors(from,target,e);
     victim.mesh.position.y=from.y+(target.y-from.y)*e+Math.sin(raw*Math.PI)*1.5;
     victim.mesh.rotation.y+=0.22;
-    const sc=s0+(0.62-s0)*e;
+    const sc=s0+(SCALE_CAPTURED-s0)*e;
     victim.mesh.scale.setScalar(sc);
   },Ease.inOut);
   victim.mesh.position.copy(target);victim.baseY=target.y;victim.animating=false;
@@ -5537,7 +5679,7 @@ function newGame(){
   logEntries=[];
   $("win").classList.remove("open");
   clearMillGlow();
-  pawnObjs.forEach(p=>{p.point=-1;p.animating=false;p.mesh.rotation.set(0,0,0);});
+  pawnObjs.forEach(p=>{p.point=-1;p.animating=false;p.capturedSeq=99;p.mesh.rotation.set(0,0,0);});
   syncPawns(true);
   addLog("gameStarted");
   setStatus("");
@@ -5813,11 +5955,11 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>refreshBoa
 if(DEMO){
   /* lively mid-game position for previews: mills, trays and highlights */
   state=newState();
-  state.hand=[2,3]; state.turn=0; state.quiet=7;
-  [0,1,2,9,18].forEach(i=>state.b[i]=1);        /* red: outer-top mill + two */
-  [4,5,12,22].forEach(i=>state.b[i]=2);          /* blue */
+  state.hand=[3,4]; state.turn=0; state.quiet=7;
+  [0,1,2,9].forEach(i=>state.b[i]=1);            /* light wood: outer-top mill + one */
+  [4,5,12].forEach(i=>state.b[i]=2);             /* dark wood */
   history=[]; winner=-1; busy=false; selected=-1; pendingRemove=false;
-  pawnObjs.forEach(p=>{p.point=-1;p.animating=false;});
+  pawnObjs.forEach(p=>{p.point=-1;p.animating=false;p.capturedSeq=99;});
   syncPawns(true);
   logEntries=[];
   addLog("millLog",[{__name:0}],0);
