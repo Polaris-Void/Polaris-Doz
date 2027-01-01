@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1c22">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Polaris Doz</title>
 <meta name="description" content="Polaris Doz: offline bilingual 3D Nine Men's Morris (دوز نه‌مهره‌ای) vs bot or 2 players, free-orbit camera.">
@@ -43,7 +44,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 #stage{position:fixed;inset:0;height:100%;height:100svh;z-index:0;background:var(--scene-bg);contain:strict}
 #stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}
-#stage canvas:active{cursor:grabbing}
+#stage canvas:active{cursor:grabbing} #stage canvas:focus-visible{outline:2px dashed var(--primary);outline-offset:-4px}
 .webgl-fail{display:flex;align-items:center;justify-content:center;height:100%;padding:30px;text-align:center;color:var(--dim);font-weight:700}
 .aurora{position:fixed;border-radius:50%;filter:blur(64px);pointer-events:none;z-index:1}
 .aurora.a1{width:280px;height:280px;top:-100px;inset-inline-end:-70px;background:radial-gradient(circle,rgba(255,42,95,.34),transparent 68%);animation:driftA 16s ease-in-out infinite alternate}
@@ -275,9 +276,11 @@ transition:transform .16s cubic-bezier(.4,0,.2,1),box-shadow .16s,filter .16s}
 background:var(--cc);border:2px solid var(--ink);margin-inline-end:7px;vertical-align:-1px}
 @media (max-width:760px){#undoBtn{padding:10px 12px;font-size:12.5px}#undoBtn span{display:none}
 #players{overflow-x:visible}
-.pc{min-width:0;flex:1 1 0}
-.pc-stat{font-size:10px}
-.pc-name{font-size:12px}}
+.pc{min-width:0;flex:1 1 0;overflow:hidden}
+.pc-stat{font-size:10px;white-space:normal;line-height:1.6}
+.pc-name{font-size:12px}
+.pc-bar{display:none}
+#banner{max-width:calc(100vw - 20px);text-align:center;line-height:1.7}}
 </style>
 </head>
 <body>
@@ -4364,7 +4367,7 @@ en:{
   ctrls:[
     "Tap / click a glowing point or pawn to play. Drag to orbit the camera, scroll or pinch to zoom, right-drag to pan.",
     "Camera button cycles Overview / Top / Side / Close-up. The speed button changes animation speed.",
-    "Undo takes back your last move against the bot (or one move in 2-player mode). Keys: U = undo, Esc = close / deselect."
+    "Undo takes back your last move against the bot (or one move in 2-player mode). Keyboard: arrows / WASD move the board cursor, Enter / Space plays, U = undo, N = new game, C = camera, R = recenter, F = fullscreen, Esc = close / deselect."
   ]
 },
 fa:{
@@ -4426,7 +4429,7 @@ fa:{
   ctrls:[
     "برای بازی روی نقطه یا مهرهٔ درخشان بزنید. برای چرخاندن دوربین بکشید، با اسکرول یا نیشگون زوم کنید و با راست‌کلیک و کشیدن جابه‌جا شوید.",
     "دکمهٔ دوربین نماهای کلی / از بالا / از کنار / نزدیک را عوض می‌کند. دکمهٔ سرعت، سرعت انیمیشن را تغییر می‌دهد.",
-    "«برگشت» آخرین حرکت شما در برابر ربات را پس می‌گیرد (در حالت 2 نفره یک حرکت). کلیدها: U برگشت و Esc بستن / لغو انتخاب."
+    "«برگشت» آخرین حرکت شما در برابر ربات را پس می‌گیرد (در حالت 2 نفره یک حرکت). کیبورد: جهت‌ها / WASD نشانگر صفحه را جابه‌جا می‌کند، Enter / Space بازی می‌کند، U برگشت، N بازی تازه، C دوربین، R بازنشانی نما، F تمام‌صفحه و Esc بستن / لغو انتخاب."
   ]
 }};
 let lang="en";
@@ -4465,7 +4468,7 @@ let score=[0,0], draws=0;
 try{ const sc=JSON.parse(store.get("score","[0,0,0]")); score=[sc[0]|0,sc[1]|0]; draws=sc[2]|0; }catch(e){}
 let SPEED=1;
 const DEMO=params.get("demo")==="1";
-const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms/SPEED));
 const isBotTurn=()=>mode==="bots"&&state.turn===1;
 const humanTurn=()=>winner<0&&!busy&&(mode==="local"||state.turn===0);
@@ -4528,7 +4531,7 @@ const PAWNS=[
 let renderer=null, scene=null, camera=null, controls=null, clockT=null;
 let stageEl=null, coarsePointer=false, curDPR=1, lastFrameMs=0, frameEMA=16, slowFrames=0;
 let stageW=0, stageH=0, camTween=null, autoRotateOn=false, frameCount=0, gameGen=0;
-let starMesh=null, cloudGroups=[], particlePts=null, topPlaneMat=null, logoStar=null;
+let cloudGroups=[], particlePts=null, topPlaneMat=null, kbRing=null, kbPoint=9, kbVisible=false, dprDegraded=false;
 let themeMats={};
 const tweens=[];
 const Ease={
@@ -4565,49 +4568,35 @@ function cylBetween(a,b,r,mat,seg){
   return shadowed(m);
 }
 /* ---------- board top texture: polished wood, inlaid lines, logo centre ---------- */
-function drawLogoEmblem(g,cx,cy,R,langCode){
-  /* Polaris Doz emblem: deep-green disc, gold ring, three squares + star.
-     This is the game's own logo, sitting where the wooden board's mark was. */
-  g.save();
-  g.beginPath(); g.arc(cx,cy,R,0,7);
-  g.fillStyle="#123524"; g.fill();
-  g.lineWidth=R*0.045; g.strokeStyle="#f5b921"; g.stroke();
-  g.beginPath(); g.arc(cx,cy,R*0.90,0,7);
-  g.lineWidth=R*0.016; g.strokeStyle="rgba(234,215,176,.85)"; g.stroke();
-  /* three concentric squares with corner diagonals — the board in miniature */
-  g.strokeStyle="rgba(247,231,196,.92)"; g.lineCap="round";
-  for(const f of [0.62,0.44,0.26]){
-    g.lineWidth=R*0.030;
-    g.strokeRect(cx-R*f,cy-R*f,R*f*2,R*f*2);
-  }
-  g.lineWidth=R*0.026;
-  for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
-    g.beginPath();
-    g.moveTo(cx+sx*R*0.62,cy+sy*R*0.62);
-    g.lineTo(cx+sx*R*0.26,cy+sy*R*0.26);
-    g.stroke();
-  }
-  /* gold four-point Polaris star at the very centre */
-  const sr=R*0.30, ir=R*0.085;
+function drawLogoEmblem(g,cx,cy,R){
+  /* Exact copy of the header logo (the .logo-mark SVG, viewBox 0 0 64 64),
+     drawn vector-sharp at board scale: same rounded square, same gold
+     circle, same two squares + corner diagonals, same single fixed
+     four-point star. Nothing added, no name under it. */
+  const k=(R*2)/64, X=v=>cx+(v-32)*k, Y=v=>cy+(v-32)*k;
+  const rr=(x,y,w,h,r)=>{g.beginPath();
+    g.moveTo(X(x+r),Y(y));g.lineTo(X(x+w-r),Y(y));g.arcTo(X(x+w),Y(y),X(x+w),Y(y+r),r*k);
+    g.lineTo(X(x+w),Y(y+h-r));g.arcTo(X(x+w),Y(y+h),X(x+w-r),Y(y+h),r*k);
+    g.lineTo(X(x+r),Y(y+h));g.arcTo(X(x),Y(y+h),X(x),Y(y+h-r),r*k);
+    g.lineTo(X(x),Y(y+r));g.arcTo(X(x),Y(y),X(x+r),Y(y),r*k);g.closePath();};
+  g.save();g.lineJoin="round";g.lineCap="round";
+  rr(2,2,60,60,16);g.fillStyle="#123524";g.fill();
+  g.lineWidth=4*k;g.strokeStyle="#ead7b0";g.stroke();
+  g.beginPath();g.arc(cx,cy,21*k,0,7);
+  g.lineWidth=3*k;g.strokeStyle="#f5b921";g.stroke();
+  rr(17,17,30,30,3);g.lineWidth=2.6*k;g.strokeStyle="#f7e7c4";g.stroke();
+  rr(23,23,18,18,2);g.lineWidth=2.2*k;g.stroke();
   g.beginPath();
-  for(let i=0;i<8;i++){
-    const ang=i/8*Math.PI*2-Math.PI/2, rad=i%2===0?sr:ir;
-    const x=cx+Math.cos(ang)*rad, y=cy+Math.sin(ang)*rad;
-    i===0?g.moveTo(x,y):g.lineTo(x,y);
+  for(const [a,b,c,d] of [[17,17,23,23],[47,17,41,23],[47,47,41,41],[17,47,23,41]]){
+    g.moveTo(X(a),Y(b));g.lineTo(X(c),Y(d));
   }
-  g.closePath();
-  g.fillStyle="#ffd24a"; g.fill();
-  g.lineWidth=R*0.02; g.strokeStyle="#101016"; g.stroke();
-  g.beginPath(); g.arc(cx,cy,R*0.045,0,7); g.fillStyle="#fff3d6"; g.fill();
-  /* name under the star, inside the disc */
-  g.fillStyle="#f7e7c4"; g.textAlign="center"; g.textBaseline="middle";
-  if(langCode==="fa"){
-    g.font=`900 ${R*0.20}px Vazirmatn,system-ui,sans-serif`;
-    g.fillText("پولاریس دوز",cx,cy+R*0.76);
-  }else{
-    g.font=`900 ${R*0.165}px Vazirmatn,system-ui,sans-serif`;
-    g.fillText("POLARIS DOZ",cx,cy+R*0.76);
-  }
+  g.stroke();
+  g.beginPath();
+  const star=[[32,21],[34.6,29.4],[43,32],[34.6,34.6],[32,43],[29.4,34.6],[21,32],[29.4,29.4]];
+  star.forEach(([x,y],i)=>i===0?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y)));
+  g.closePath();g.fillStyle="#ffd24a";g.fill();
+  g.lineWidth=1.8*k;g.strokeStyle="#101016";g.stroke();
+  g.beginPath();g.arc(cx,cy,2.4*k,0,7);g.fillStyle="#fff3d6";g.fill();
   g.restore();
 }
 function boardTexture(){
@@ -4674,10 +4663,24 @@ function boardTexture(){
   vg.addColorStop(0,"rgba(255,226,170,.10)"); vg.addColorStop(.7,"rgba(0,0,0,0)");
   vg.addColorStop(1,"rgba(40,18,2,.30)");
   g.fillStyle=vg; g.fillRect(0,0,S,S);
-  /* centre logo — replaces the printed mark on the wooden board */
-  drawLogoEmblem(g,S/2,S/2,205,lang);
+  /* centre stays clean wood here: the logo is a separate high-res decal
+     (centreLogoTexture) so it stays sharp without a huge board texture,
+     and there is no caption text under it in either language. */
   const tex=new T3.CanvasTexture(cv);
-  tex.colorSpace="srgb"; tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  tex.colorSpace="srgb"; tex.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
+  return tex;
+}
+function centreLogoTexture(){
+  /* The header logo, identical geometry/colours, rendered alone at
+     1024px (the old in-texture copy was ~410px): same rounded square,
+     gold circle, two squares + diagonals and the single fixed
+     four-point star. Transparent outside the rounded square, exactly
+     like the top-left SVG. No caption, no second star. */
+  const S=1024, cv=document.createElement("canvas"); cv.width=cv.height=S;
+  drawLogoEmblem(cv.getContext("2d"),S/2,S/2,S/2);
+  const tex=new T3.CanvasTexture(cv);
+  tex.colorSpace="srgb";
+  tex.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
   return tex;
 }
 /* ---------- standard wooden discs (classic Nine Men's Morris counters) ---------- */
@@ -4885,6 +4888,30 @@ function buildHighlights(){
     ring.visible=false; ring.renderOrder=3;
     scene.add(ring); hlRings.push(ring);
   }
+  kbRing=new T3.Mesh(new T3.RingGeometry(.43,.53,40),
+    new T3.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.95,side:2,depthWrite:false}));
+  kbRing.rotation.x=-Math.PI/2; kbRing.visible=false; kbRing.renderOrder=4;
+  scene.add(kbRing); syncKbRing();
+}
+function syncKbRing(){
+  if(!kbRing)return;
+  const W=pointWorld(kbPoint);
+  kbRing.position.set(W.x,TILE_Y+.045,W.z);
+  kbRing.visible=kbVisible;
+}
+function moveKb(dx,dy){
+  /* nearest board point in the pressed direction (board coords) */
+  const from=PTS[kbPoint]; let best=-1,bestScore=1e9;
+  for(let i=0;i<24;i++){
+    if(i===kbPoint)continue;
+    const vx=PTS[i].x-from.x, vy=PTS[i].y-from.y;
+    const along=vx*dx+vy*dy;
+    if(along<=0.2)continue;
+    const perp=Math.abs(vx*dy-vy*dx);
+    const score=perp*3+Math.hypot(vx,vy)-along*.5;
+    if(score<bestScore){bestScore=score;best=i;}
+  }
+  if(best>=0){kbPoint=best;kbVisible=true;syncKbRing();SFX.select();}
 }
 function legalTargets(){
   /* points the human may tap right now, with kind */
@@ -5079,12 +5106,13 @@ function buildScene(){
   const topPlane=new T3.Mesh(new T3.PlaneGeometry(10,10),topPlaneMat);
   topPlane.rotation.x=-Math.PI/2;topPlane.position.y=TILE_Y+0.012;topPlane.receiveShadow=true;
   scene.add(topPlane);
-  /* raised gold ring + star over the printed centre logo */
-  const logoRing=shadowed(new T3.Mesh(new T3.TorusGeometry(1.02,.035,12,64),
-    new T3.MeshPhysicalMaterial({color:"#f0b41c",roughness:.3,metalness:.6,clearcoat:.5})));
-  logoRing.rotation.x=Math.PI/2;logoRing.position.y=TILE_Y+.035;scene.add(logoRing);
-  logoStar=starMesh2D(.34,.13,new T3.MeshPhysicalMaterial({color:"#ffd24a",roughness:.3,metalness:.45,clearcoat:.6,side:2,emissive:"#5a3a00",emissiveIntensity:.25}));
-  logoStar.rotation.x=-Math.PI/2;logoStar.position.y=TILE_Y+.06;scene.add(logoStar);
+  /* centre logo decal: 2.0 units wide, same footprint as before */
+  const centreLogo=new T3.Mesh(new T3.PlaneGeometry(2,2),
+    new T3.MeshStandardMaterial({map:centreLogoTexture(),transparent:true,roughness:.42,metalness:.03,
+      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  centreLogo.rotation.x=-Math.PI/2;centreLogo.position.y=TILE_Y+0.02;
+  centreLogo.receiveShadow=true;centreLogo.renderOrder=1;
+  scene.add(centreLogo);
   /* socket rims in 3D so points read as carved holes */
   const socketMat=stdMat("#2a1a0c",.7,.02);
   const socketGeo=new T3.CylinderGeometry(.27,.29,.05,24);
@@ -5130,11 +5158,8 @@ function buildScene(){
   buildDecor();
 }
 function buildDecor(){
-  /* Polaris star floating at the back */
-  starMesh=starMesh2D(.85,.30,new T3.MeshBasicMaterial({color:"#f5b921",side:2,transparent:true,opacity:.95}));
-  starMesh.position.set(0,5.7,-9.5);scene.add(starMesh);
-  const starCore=new T3.Mesh(new T3.SphereGeometry(.17,16,12),new T3.MeshBasicMaterial({color:"#fff3d6"}));
-  starCore.position.copy(starMesh.position);scene.add(starCore);themeMats.starCore=starCore;
+  /* No floating/rotating star: the only star on the board is the fixed
+     four-point star inside the centre logo. */
   /* low-poly trees + bushes around the table */
   const trunkMat=stdMat("#6e451f",.8,0), leafMats=[stdMat("#1e7a4f",.75,0),stdMat("#35a852",.75,0),stdMat("#2f9e57",.75,0)];
   const treeSpots=[[-9.2,-6.4,.85],[9.4,-6.8,.95],[-10.1,-1.2,.7],[10.3,-.6,.75],[-7.8,-8.8,1.0],[8.0,-9.0,.85]];
@@ -5172,13 +5197,6 @@ function buildDecor(){
   const pgeo=new T3.BufferGeometry();pgeo.setAttribute("position",new T3.BufferAttribute(pos,3));
   particlePts=new T3.Points(pgeo,new T3.PointsMaterial({color:"#ffd964",size:.11,map:getDotTexture(),transparent:true,opacity:.75,depthWrite:false,blending:2}));
   particlePts.frustumCulled=false;scene.add(particlePts);
-}
-function refreshBoardTexture(){
-  if(!topPlaneMat||!renderer)return;
-  const old=topPlaneMat.map;
-  topPlaneMat.map=boardTexture();
-  topPlaneMat.needsUpdate=true;
-  if(old)old.dispose();
 }
 function paintDome(){
   const dp=themeMats.domeGeo.attributes.position;
@@ -5265,7 +5283,7 @@ function resizeStage(force){
   if(!force&&coarsePointer&&stageW&&w===stageW&&Math.abs(h-stageH)<=200)return;
   stageW=w;stageH=h;
   const cap=dprCap(w,h);
-  if(curDPR>cap){curDPR=cap;renderer.setPixelRatio(curDPR);}
+  if(curDPR>cap||(!dprDegraded&&Math.abs(curDPR-cap)>.01)){curDPR=cap;renderer.setPixelRatio(curDPR);}
   renderer.setSize(w,h,false);
   camera.aspect=w/h;
   camera.fov=camera.aspect<.65?58:camera.aspect<.8?54:camera.aspect<1.05?48:42;
@@ -5289,6 +5307,7 @@ function init3D(){
   renderer.toneMappingExposure=1.02;
   renderer.outputColorSpace="srgb";
   renderer.domElement.setAttribute("aria-label","3D Polaris Doz board");
+  renderer.domElement.tabIndex=0;
   stageEl.appendChild(renderer.domElement);
   renderer.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();});
   renderer.domElement.addEventListener("webglcontextrestored",()=>{resizeStage(true);});
@@ -5311,6 +5330,14 @@ function init3D(){
   const onResize=force=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>resizeStage(force===1),force===1?60:90);};
   window.addEventListener("resize",()=>onResize(0),{passive:true});
   window.addEventListener("orientationchange",()=>onResize(1),{passive:true});
+  if(window.visualViewport)visualViewport.addEventListener("resize",()=>onResize(0),{passive:true});
+  if(window.ResizeObserver)new ResizeObserver(()=>onResize(0)).observe(stageEl);
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden){lastFrameMs=performance.now();if(clockT)clockT.getDelta();}
+  });
+  const rmq=matchMedia("(prefers-reduced-motion: reduce)");
+  const onRM=()=>{reduced=rmq.matches;if(reduced)setAutoRotate(false);};
+  if(rmq.addEventListener)rmq.addEventListener("change",onRM);
   attachPicking(renderer.domElement);
   requestAnimationFrame(renderLoop);
 }
@@ -5342,7 +5369,7 @@ function renderLoop(now){
     if(frameEMA>27){
       if(++slowFrames>20){
         slowFrames=0;frameEMA=16;
-        if(curDPR>1){curDPR=Math.max(1,curDPR-.25);renderer.setPixelRatio(curDPR);}
+        if(curDPR>1){curDPR=Math.max(1,curDPR-.25);dprDegraded=true;renderer.setPixelRatio(curDPR);}
         else if(renderer.shadowMap.enabled){
           renderer.shadowMap.enabled=false;
           scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});
@@ -5376,9 +5403,6 @@ function idleAnimate(time,dt){
       p.mesh.rotation.z=0;
     }
   });
-  if(logoStar) logoStar.rotation.z=time*0.25;
-  if(starMesh){starMesh.rotation.z=Math.sin(time*.6)*.14;starMesh.position.y=5.7+Math.sin(time*.9)*.18;
-    if(themeMats.starCore)themeMats.starCore.position.y=starMesh.position.y;}
   cloudGroups.forEach(cl=>{cl.position.x+=cl.userData.speed*dt;if(cl.position.x>16)cl.position.x=-16;});
   if(particlePts)particlePts.rotation.y=time*0.016;
 }
@@ -5414,11 +5438,19 @@ function reservePawn(owner){
 
 /* ---------- picking (tap vs orbit-drag) ---------- */
 function attachPicking(el){
-  let downX=0,downY=0,downT=0;
-  el.addEventListener("pointerdown",e=>{downX=e.clientX;downY=e.clientY;downT=e.timeStamp;});
+  let downX=0,downY=0,downId=null,downType="mouse";
+  el.addEventListener("contextmenu",e=>e.preventDefault()); /* right-drag pans, never taps */
+  el.addEventListener("pointerdown",e=>{
+    if(!e.isPrimary||(e.pointerType==="mouse"&&e.button!==0))return;
+    downX=e.clientX;downY=e.clientY;downId=e.pointerId;downType=e.pointerType;
+  });
+  el.addEventListener("pointercancel",e=>{if(e.pointerId===downId)downId=null;});
   el.addEventListener("pointerup",e=>{
+    if(e.pointerId!==downId)return;
+    downId=null;
     const moved=Math.hypot(e.clientX-downX,e.clientY-downY);
-    if(moved<9) handleTap(e.clientX,e.clientY); /* movement, not hold time, separates tap from orbit-drag */
+    const slop=downType==="touch"?16:9; /* finger slop > mouse slop */
+    if(moved<slop) handleTap(e.clientX,e.clientY); /* movement, not hold time, separates tap from orbit-drag */
   });
   let hoverTick=0;
   el.addEventListener("pointermove",e=>{
@@ -5451,6 +5483,11 @@ function pickPoint(clientX,clientY){
 async function handleTap(x,y){
   if(!humanTurn())return;
   const pt=pickPoint(x,y);
+  if(pt>=0){kbPoint=pt;syncKbRing();}
+  await handlePoint(pt);
+}
+async function handlePoint(pt){
+  if(!humanTurn())return;
   if(pt<0){ if(selected>=0){selected=-1;refreshHighlights();renderTurn();} return; }
   const pl=state.turn;
   if(pendingRemove){
@@ -5849,7 +5886,7 @@ function applyLang(){
   $("rulesList").innerHTML=t().rules.map(r=>`<li>${fmtText(r)}</li>`).join("");
   $("ctrlList").innerHTML=t().ctrls.map(r=>`<li>${fmtText(r)}</li>`).join("");
   $("speedLbl").textContent=fmtText(SPEED+"×");
-  refreshBoardTexture();
+  if(renderer)renderer.domElement.setAttribute("aria-label",lang==="fa"?"صفحهٔ سه‌بعدی پولاریس دوز":"3D Polaris Doz board");
   renderLog(); renderTurn();
   if($("setup").classList.contains("open"))renderSetup();
   measureTopbar();
@@ -5940,8 +5977,27 @@ document.addEventListener("keydown",e=>{
     closeSetup(); $("rules").classList.remove("open");
     $("logDrawer").classList.remove("open"); $("speedPop").classList.remove("open");
     if(selected>=0){selected=-1;refreshHighlights();}
+    kbVisible=false;syncKbRing();
+    return;
   }
-  if((e.key==="u"||e.key==="U")&&!e.repeat)undo();
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const tag=(e.target&&e.target.tagName)||"";
+  if(tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA")return;
+  const modalOpen=document.querySelector(".modal.open,#setup.open,#rules.open,#win.open");
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(!modalOpen){
+    const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1],
+      a:[-1,0],d:[1,0],w:[0,1],s:[0,-1]};
+    if(dirs[k]){e.preventDefault();kbVisible=true;moveKb(dirs[k][0],dirs[k][1]);return;}
+    if((k==="Enter"||k===" ")&&tag!=="BUTTON"&&tag!=="A"){
+      e.preventDefault();kbVisible=true;syncKbRing();handlePoint(kbPoint);return;
+    }
+    if(k==="n"&&!e.repeat){openSetup();return;}
+    if(k==="c"&&!e.repeat){cycleCam();return;}
+    if(k==="r"&&!e.repeat){camIdx=0;applyCamPreset("overview");toast(t().camOverview);return;}
+    if(k==="f"&&!e.repeat){$("btnFull").click();return;}
+  }
+  if(k==="u"&&!e.repeat)undo();
 });
 window.addEventListener("resize",measureTopbar,{passive:true});
 
@@ -5951,7 +6007,6 @@ applyTheme(); applySound();
 newGame();
 applyLang();
 measureTopbar();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>refreshBoardTexture());
 if(DEMO){
   /* lively mid-game position for previews: mills, trays and highlights */
   state=newState();
