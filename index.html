@@ -281,6 +281,66 @@ background:var(--cc);border:2px solid var(--ink);margin-inline-end:7px;vertical-
 .pc-name{font-size:12px}
 .pc-bar{display:none}
 #banner{max-width:calc(100vw - 20px);text-align:center;line-height:1.7}}
+
+/* ===== small-screen HUD pass (320-430 portrait + short landscape, EN/FA) =====
+   Toolbar never wraps into a third row: brand + speed/sound/theme/lang on
+   row 1, the remaining tools share row 2 edge to edge. Banner may wrap to
+   two lines; player cards sit below its measured height (--bnh). */
+@media (max-width:760px){
+ #topbar{flex-wrap:wrap;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left))}
+ #topbar::after{content:'';flex-basis:100%;order:5;height:0}
+ .brand{order:0;flex:1 1 auto;min-width:0;gap:6px}
+ .brand-text{min-width:0}
+ .logo-mark{width:28px;height:28px}
+ #brandTitle{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tools{display:contents}
+ .tools .ib{order:6;flex:1 1 0;min-width:0;height:34px;padding:0 2px}
+ .tools #btnSpeed,.tools #btnSound,.tools #btnTheme,.tools #btnLang{order:1;flex:0 0 34px}
+ .tools #btnLang{flex-basis:47px}
+ #btnSpeed{min-width:0}#btnLang{min-width:0}
+ #langLbl,#speedLbl{font-size:11px;white-space:nowrap}
+ #banner{inset-block-start:calc(var(--tbh,84px) + 6px);max-width:calc(100vw - 16px);padding:6px 12px;gap:8px;font-size:12px;line-height:1.55;text-align:center;border-radius:18px}
+ #bnTxt{white-space:normal;overflow:visible;text-overflow:clip}
+ #players{inset-block-start:calc(var(--tbh,84px) + var(--bnh,34px) + 12px);inset-inline:8px;width:auto;max-width:none;overflow:visible;gap:6px}
+ .pc{min-width:0;flex:1 1 0;overflow:hidden;padding:5px 7px;gap:6px;border-radius:13px}
+ .pc-ava{width:20px;height:20px}.pc-ava svg{width:19px;height:19px}
+ .pc-name{font-size:12px}
+ .pc-stat{font-size:10px;white-space:nowrap;line-height:1.45}
+ .pc-bar{display:none}
+ #dock{inset-inline:8px;gap:8px;inset-block-end:max(10px,env(safe-area-inset-bottom))}
+ #undoBtn{flex:none;padding:10px 11px}
+ #rollBtn{flex:1 1 auto;min-width:0;justify-content:center;gap:7px;padding:11px 10px;font-size:15px}
+ #rollTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #diceVal{flex:none;min-width:48px;height:46px;font-size:23px}
+ #status{max-width:calc(100vw - 20px);white-space:normal;line-height:1.55;inset-block-end:calc(max(10px,env(safe-area-inset-bottom)) + 60px)}
+}
+/* short landscape (incl. 844/932 wide): one toolbar row, centred capped
+   player cards below the banner, compact dock */
+@media (max-height:540px){
+ #topbar{flex-wrap:nowrap;gap:8px;padding:max(5px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 5px max(10px,env(safe-area-inset-left))}
+ #topbar::after{display:none}
+ .brand{flex:none;gap:7px}
+ .logo-mark{width:28px;height:28px}
+ #brandTitle{font-size:14.5px;white-space:nowrap}
+ .tools{display:flex;flex:1 1 auto;flex-wrap:nowrap;gap:4px;justify-content:flex-end;align-items:center}
+ .tools .ib{order:0;flex:none;min-width:32px;height:32px;padding:0 5px}
+ .tools #btnSpeed,.tools #btnSound,.tools #btnTheme,.tools #btnLang{order:0;flex:none}
+ #btnSpeed{min-width:46px}#btnLang{min-width:50px}
+ #banner{inset-block-start:calc(var(--tbh,44px) + 5px);max-width:min(460px,calc(100vw - 16px));padding:5px 12px;gap:8px;font-size:12px;line-height:1.5;text-align:center;border-radius:18px}
+ #bnTxt{white-space:normal;overflow:visible;text-overflow:clip}
+ #players{inset-block-start:calc(var(--tbh,44px) + var(--bnh,32px) + 10px);inset-inline:0;margin-inline:auto;width:min(460px,calc(100vw - 16px));max-width:none;overflow:visible;gap:6px}
+ .pc{min-width:0;flex:1 1 0;overflow:hidden;padding:5px 8px;gap:7px;border-radius:13px}
+ .pc-ava{width:22px;height:22px}.pc-ava svg{width:21px;height:21px}
+ .pc-name{font-size:12px}
+ .pc-stat{font-size:10.5px;white-space:nowrap;line-height:1.45}
+ .pc-bar{display:none}
+ #dock{inset-inline:8px;gap:8px;inset-block-end:max(8px,env(safe-area-inset-bottom))}
+ #undoBtn{padding:9px 12px}
+ #rollBtn{flex:none;padding:10px 18px;font-size:15px;min-width:0}
+ #rollTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #diceVal{min-width:46px;height:44px;font-size:22px}
+ #status{max-width:calc(100vw - 20px);white-space:normal;line-height:1.5;inset-block-end:calc(max(8px,env(safe-area-inset-bottom)) + 56px)}
+}
 </style>
 </head>
 <body>
@@ -4530,7 +4590,7 @@ const PAWNS=[
 ];
 let renderer=null, scene=null, camera=null, controls=null, clockT=null;
 let stageEl=null, coarsePointer=false, curDPR=1, lastFrameMs=0, frameEMA=16, slowFrames=0;
-let stageW=0, stageH=0, camTween=null, autoRotateOn=false, frameCount=0, gameGen=0;
+let stageW=0, stageH=0, camTween=null, autoRotateOn=false, frameCount=0, gameGen=0, userOrbited=false;
 let cloudGroups=[], particlePts=null, topPlaneMat=null, kbRing=null, kbPoint=9, kbVisible=false, dprDegraded=false;
 let themeMats={};
 const tweens=[];
@@ -5247,7 +5307,7 @@ function camPreset(name){
   const s=aspectScale();
   const asp=stageW/Math.max(1,stageH);
   const P={
-    overview:{az:0,pol:.97,r:18.2*s*(asp<0.75?1.28:1),tx:.30,ty:asp<0.55?1.75:asp<0.75?1.30:.2,tz:.80},
+    overview:{az:0,pol:.97,r:18.2*s*(asp<0.75?1.08:(stageH<=540&&asp>1.2)?1.72:1),tx:.30,ty:asp<0.55?1.05:asp<0.75?0.95:(stageH<=540&&asp>1.2)?1.50:.2,tz:.80},
     top:{az:0,pol:.16,r:19.2*s,tx:0,ty:0,tz:0},
     side:{az:1.02,pol:1.06,r:17.2*s,tx:0,ty:.2,tz:0},
     close:{az:-.58,pol:1.02,r:11.6*Math.min(1.5,s),tx:-.8,ty:.3,tz:1.1}
@@ -5256,6 +5316,7 @@ function camPreset(name){
 }
 function applyCamPreset(name,instant){
   if(!controls)return;
+  userOrbited=false;
   const p=camPreset(name);
   const target=new T3.Vector3(p.tx,p.ty,p.tz);
   const sph=new T3.Spherical(p.r,p.pol,p.az);
@@ -5286,6 +5347,7 @@ function resizeStage(force){
   if(curDPR>cap||(!dprDegraded&&Math.abs(curDPR-cap)>.01)){curDPR=cap;renderer.setPixelRatio(curDPR);}
   renderer.setSize(w,h,false);
   camera.aspect=w/h;
+  if(controls&&!userOrbited&&typeof camIdx!=="undefined")applyCamPreset(CAM_ORDER[camIdx],true);
   camera.fov=camera.aspect<.65?58:camera.aspect<.8?54:camera.aspect<1.05?48:42;
   camera.updateProjectionMatrix();
 }
@@ -5320,7 +5382,7 @@ function init3D(){
   controls.autoRotateSpeed=.65;controls.zoomSpeed=.85;controls.rotateSpeed=.85;
   controls.touches={ONE:0,TWO:2}; /* ROTATE / DOLLY_PAN */
   controls.keys={LEFT:"",UP:"",RIGHT:"",DOWN:""};
-  controls.addEventListener("start",()=>{camTween=null;if(autoRotateOn)setAutoRotate(false);});
+  controls.addEventListener("start",()=>{camTween=null;userOrbited=true;if(autoRotateOn)setAutoRotate(false);});
   clockT=new T3.Clock();
   resizeStage(true);
   applyCamPreset("overview",true);
@@ -5739,12 +5801,16 @@ function renderCards(){
     const on=countOn(state,i), hand=state.hand[i], cap=capturedBy(i);
     const sub=(mode==="bots"?(i===1?t().botTag:t().humanTag):t().humanTag)+" · "+t().colors[PAWNS[colorIdx[i]].id]
       +" · "+t().winsN(score[i]);
-    const stat=hand>0?t().inHand(hand):t().onBoard(on);
+    const small=innerWidth<=760||innerHeight<=540;
+    const stat=small?(lang==="fa"
+      ?(hand>0?`${hand} در دست`:`${on} روی صفحه`)+` · ${cap} گرفته`
+      :(hand>0?`${hand} in hand`:`${on} on board`)+` · ${cap} captured`)
+      :(hand>0?t().inHand(hand):t().onBoard(on))+` · `+t().capturedN(cap);
     card.innerHTML=`<div class="pc-ava">${pawnSVG(PAWNS[colorIdx[i]])}</div>
       <div class="pc-main">
         <div class="pc-top"><span class="pc-name">${fmtText(playerName(i))}</span><span class="pc-turn"></span></div>
         <div class="pc-sub">${fmtText(sub)}</div>
-        <div class="pc-foot"><span class="pc-bar"><i style="width:${Math.round((on+hand)/9*100)}%"></i></span><span class="pc-stat">${fmtText(stat)} · ${fmtText(t().capturedN(cap))}</span></div>
+        <div class="pc-foot"><span class="pc-bar"><i style="width:${Math.round((on+hand)/9*100)}%"></i></span><span class="pc-stat">${fmtText(stat)}</span></div>
       </div>`;
     wrap.appendChild(card);
   }
@@ -5815,6 +5881,7 @@ function renderTurn(){
     badge.title=fmtText(t().quietN(state.quiet)+" / "+DRAW_QUIET);
   }
   $("undoBtn").disabled=busy||!history.length;
+  measureTopbar();
   renderCards();
   refreshHighlights();
 }
@@ -5904,6 +5971,9 @@ function applySound(){
 function measureTopbar(){
   const h=$("topbar").offsetHeight;
   if(h)document.documentElement.style.setProperty("--tbh",h+"px");
+  const bh=$("banner").offsetHeight;
+  if(bh)document.documentElement.style.setProperty("--bnh",bh+"px");
+  void document.body.offsetHeight; /* apply --tbh/--bnh to banner/cards now */
 }
 const CAM_ORDER=["overview","top","side","close"];
 let camIdx=0;
@@ -5999,7 +6069,9 @@ document.addEventListener("keydown",e=>{
   }
   if(k==="u"&&!e.repeat)undo();
 });
-window.addEventListener("resize",measureTopbar,{passive:true});
+window.addEventListener("resize",()=>{measureTopbar();renderCards();requestAnimationFrame(measureTopbar);setTimeout(measureTopbar,60);setTimeout(measureTopbar,320);},{passive:true});
+window.addEventListener("orientationchange",()=>{setTimeout(measureTopbar,60);setTimeout(measureTopbar,320);},{passive:true});
+if(window.ResizeObserver){const hudRO=new ResizeObserver(()=>measureTopbar());hudRO.observe($("topbar"));hudRO.observe($("banner"));}
 
 /* ================= Init: straight into the game ================= */
 init3D();
